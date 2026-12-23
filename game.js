@@ -1,6 +1,6 @@
 
 // TIME OFFSET GAME
-// PHASE 14 - ACHIEVEMENT & BADGE SYSTEM
+// PHASE 15 - ENHANCED COUNTDOWN ANIMATION
 // ALL PREVIOUS FEATURES INCLUDED
 
 // ======================================
@@ -313,6 +313,7 @@ startBtn.addEventListener("click", showLevelIntro);
 function showLevelIntro() {
     clearInterval(timer);
     clearInterval(countdownTimer);
+    clearTimeout(countdownTimer);
 
     gameRunning = false;
     gamePaused = false;
@@ -360,11 +361,12 @@ function showLevelIntro() {
 
 
 // ======================================
-// COUNTDOWN
+// PHASE 15 - ENHANCED COUNTDOWN
 // ======================================
 
 function startCountdown() {
     clearInterval(countdownTimer);
+    clearTimeout(countdownTimer);
 
     if (!gameSessionActive) {
         statistics.totalGames++;
@@ -383,7 +385,9 @@ function startCountdown() {
 
             <h2>GET READY!</h2>
 
-            <h1 id="readyCount" class="pulse">${count}</h1>
+            <h1 id="readyCount" class="pulse">
+                ${count}
+            </h1>
 
             <p>Prepare for the challenge...</p>
 
@@ -397,6 +401,7 @@ function startCountdown() {
     countdownSound();
 
     countdownTimer = setInterval(function () {
+
         count--;
 
         const display = document.getElementById("readyCount");
@@ -406,18 +411,27 @@ function startCountdown() {
             return;
         }
 
+        display.classList.remove("pulse");
+        void display.offsetWidth;
+        display.classList.add("pulse");
+
         if (count > 0) {
+
             display.textContent = count;
 
             countdownSound();
 
-            display.classList.remove("pulse");
-            void display.offsetWidth;
-            display.classList.add("pulse");
-
         } else {
+
             clearInterval(countdownTimer);
-            startGame();
+
+            display.textContent = "GO!";
+
+            playSound(1000, 0.3);
+
+            countdownTimer = setTimeout(function () {
+                startGame();
+            }, 600);
         }
 
     }, 1000);
@@ -648,11 +662,7 @@ function handleRoundSuccess() {
 
     successSound();
 
-    // PHASE 14 - FIRST WIN
-
     unlockAchievement("firstWin");
-
-    // PHASE 14 - COMBO MASTER
 
     if (combo >= 3) {
         unlockAchievement("comboMaster");
@@ -741,8 +751,6 @@ function finishGame(won) {
 
     updateBestScore();
 
-    // PHASE 14 - LEVEL ACHIEVEMENTS
-
     if (won && currentLevel === 1) {
         unlockAchievement("levelOneChampion");
     }
@@ -811,8 +819,6 @@ function finishGame(won) {
 
     } else {
 
-        // FAILED ROUND RESETS COMBO
-
         combo = 0;
 
         game.innerHTML = `
@@ -859,6 +865,7 @@ function finishGame(won) {
 function retryLevel() {
     clearInterval(timer);
     clearInterval(countdownTimer);
+    clearTimeout(countdownTimer);
 
     roundNumber = 1;
     combo = 0;
@@ -874,6 +881,7 @@ function retryLevel() {
 function restartGame() {
     clearInterval(timer);
     clearInterval(countdownTimer);
+    clearTimeout(countdownTimer);
 
     currentLevel = 1;
     score = 0;
