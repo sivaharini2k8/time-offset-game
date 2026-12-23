@@ -6,13 +6,24 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #101827, #243b55);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #080f20, #142d4e, #101827);
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
     color: white;
+    overflow-x: hidden;
+    animation: backgroundGlow 8s ease infinite alternate;
+}
+
+@keyframes backgroundGlow {
+    from {
+        background-position: left;
+    }
+    to {
+        background-position: right;
+    }
 }
 
 .game-container {
@@ -20,51 +31,110 @@ body {
     max-width: 600px;
     padding: 35px;
     text-align: center;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(101, 230, 255, 0.25);
+    border-radius: 24px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(15px);
 }
 
 h1 {
-    font-size: 38px;
-    letter-spacing: 4px;
-    margin-bottom: 10px;
+    font-size: 40px;
+    letter-spacing: 5px;
+    margin-bottom: 12px;
     color: #65e6ff;
+    text-shadow: 0 0 20px rgba(101, 230, 255, 0.5);
 }
 
 .game-container > p {
-    color: #cbd5e1;
+    color: #b8c9df;
     margin-bottom: 35px;
+    letter-spacing: 2px;
 }
 
 #game {
-    background: rgba(255, 255, 255, 0.08);
-    padding: 30px 20px;
-    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 35px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 #game h2 {
     font-size: 28px;
-    margin-bottom: 15px;
+    margin-bottom: 20px;
+    color: #65e6ff;
+}
+
+#game h3 {
+    color: #a5dfff;
+    margin-bottom: 18px;
+}
+
+#game h1 {
+    font-size: 65px;
+    margin: 25px 0;
 }
 
 #game p {
-    margin-bottom: 25px;
+    margin-bottom: 22px;
     color: #dbeafe;
+    line-height: 1.6;
 }
 
 button {
-    padding: 14px 35px;
-    background: #00c9ff;
+    padding: 14px 38px;
+    background: linear-gradient(135deg, #00c9ff, #45e6d5);
     color: #102033;
     border: none;
     border-radius: 30px;
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 20px rgba(0, 201, 255, 0.25);
+    margin: 5px;
 }
 
 button:hover {
-    background: #65e6ff;
-    transform: scale(1.05);
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 8px 25px rgba(0, 201, 255, 0.5);
+}
+
+button:active {
+    transform: scale(0.96);
+}
+
+#timerDisplay {
+    color: #65e6ff;
+    text-shadow: 0 0 25px rgba(101, 230, 255, 0.6);
+}
+
+@media (max-width: 500px) {
+    .game-container {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 30px;
+    }
+
+    #game {
+        padding: 25px 15px;
+    }
+
+    #game h2 {
+        font-size: 23px;
+    }
 }
