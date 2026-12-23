@@ -1,6 +1,6 @@
 
 // TIME OFFSET GAME
-// PHASE 15 - ENHANCED COUNTDOWN ANIMATION
+// PHASE 16 - HIGH SCORE CELEBRATION EFFECTS
 // ALL PREVIOUS FEATURES INCLUDED
 
 // ======================================
@@ -57,6 +57,14 @@ function successSound() {
 
 function errorSound() {
     playSound(250, 0.3, "triangle");
+}
+
+// PHASE 16 - NEW RECORD SOUND
+
+function recordSound() {
+    playSound(700, 0.15);
+    setTimeout(() => playSound(900, 0.15), 150);
+    setTimeout(() => playSound(1100, 0.25), 300);
 }
 
 
@@ -713,19 +721,58 @@ function handleRoundSuccess() {
 
 
 // ======================================
-// UPDATE BEST SCORE
+// PHASE 16 - HIGH SCORE SYSTEM
 // ======================================
 
+let newRecordAchieved = false;
+
 function updateBestScore() {
+
+    newRecordAchieved = false;
+
     if (score > bestScore) {
 
         bestScore = score;
+
+        newRecordAchieved = true;
 
         localStorage.setItem(
             "timeOffsetBestScore",
             bestScore
         );
+
+        recordSound();
     }
+}
+
+
+// ======================================
+// PHASE 16 - RECORD CELEBRATION HTML
+// ======================================
+
+function showRecordCelebration() {
+
+    if (!newRecordAchieved) {
+        return "";
+    }
+
+    return `
+        <div class="record-celebration">
+
+            <h2 class="new-record">
+                🎉 NEW HIGH SCORE!
+            </h2>
+
+            <div class="record-badge">
+                🏆 RECORD BREAKER
+            </div>
+
+            <p class="best-score-highlight">
+                BEST SCORE: ${bestScore}
+            </p>
+
+        </div>
+    `;
 }
 
 
@@ -768,6 +815,8 @@ function finishGame(won) {
                     LEVEL COMPLETED!
                 </h2>
 
+                ${showRecordCelebration()}
+
                 <h1 class="score-animation">
                     +${lastRoundPoints}
                 </h1>
@@ -776,7 +825,9 @@ function finishGame(won) {
 
                 <p>Total Score: ${score}</p>
 
-                <p>Best Score: ${bestScore}</p>
+                <p class="${newRecordAchieved ? "best-score-highlight" : ""}">
+                    Best Score: ${bestScore}
+                </p>
 
                 ${showStatistics()}
 
@@ -826,13 +877,17 @@ function finishGame(won) {
 
                 <h2 class="error-text">TRY AGAIN!</h2>
 
+                ${showRecordCelebration()}
+
                 <p>You missed the correct time.</p>
 
                 <p>Round: ${roundNumber} / ${totalRounds}</p>
 
                 <p>Total Score: ${score}</p>
 
-                <p>Best Score: ${bestScore}</p>
+                <p class="${newRecordAchieved ? "best-score-highlight" : ""}">
+                    Best Score: ${bestScore}
+                </p>
 
                 ${showStatistics()}
 

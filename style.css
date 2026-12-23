@@ -1,4 +1,6 @@
 
+// GLOBAL RESET
+
 * {
     margin: 0;
     padding: 0;
@@ -216,6 +218,7 @@ button:active {
         opacity: 1;
     }
 }
+
 /* PHASE 12 - VISUAL PROGRESS BAR */
 
 .progress-container {
@@ -234,3 +237,86 @@ button:active {
     border-radius: 20px;
     transition: width 0.9s linear;
 }
+
+/* ======================================
+   PHASE 16 - HIGH SCORE CELEBRATION
+====================================== */
+
+.new-record {
+    color: #ffe66d !important;
+    text-shadow: 0 0 12px #ffd700,
+                 0 0 30px rgba(255, 215, 0, 0.8);
+    animation: recordGlow 1s ease-in-out infinite alternate;
+}
+
+@keyframes recordGlow {
+    from {
+        transform: scale(1);
+        text-shadow: 0 0 10px #ffd700;
+    }
+    to {
+        transform: scale(1.08);
+        text-shadow: 0 0 30px #ffd700,
+                     0 0 45px #ff9900;
+    }
+}
+
+.record-badge {
+    display: inline-block;
+    padding: 10px 22px;
+    margin: 12px auto;
+    border: 1px solid #ffd700;
+    border-radius: 25px;
+    background: rgba(255, 215, 0, 0.12);
+    color: #ffe66d !important;
+    font-weight: bold;
+    letter-spacing: 2px;
+    animation: badgePop 0.8s ease;
+}
+
+@keyframes badgePop {
+    0% {
+        opacity: 0;
+        transform: scale(0.3) rotate(-8deg);
+    }
+    70% {
+        transform: scale(1.15) rotate(3deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+
+.record-celebration {
+    padding: 18px;
+    margin: 15px 0;
+    border: 1px solid rgba(255, 215, 0, 0.6);
+    border-radius: 18px;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 215, 0, 0.16),
+        rgba(255, 153, 0, 0.08)
+    );
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.18);
+    animation: celebrationEnter 0.8s ease;
+}
+
+@keyframes celebrationEnter {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.best-score-highlight {
+    color: #ffe66d !important;
+    font-size: 22px;
+    font-weight: bold;
+    text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+}
+
