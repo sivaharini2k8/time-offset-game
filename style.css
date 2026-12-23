@@ -138,3 +138,81 @@ button:active {
         font-size: 23px;
     }
 }
+
+/* PHASE 4 - GAME ANIMATIONS */
+
+.screen-animation {
+    animation: screenEnter 0.6s ease;
+}
+
+@keyframes screenEnter {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.pulse {
+    animation: timerPulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes timerPulse {
+    from {
+        transform: scale(1);
+        text-shadow: 0 0 10px #65e6ff;
+    }
+    to {
+        transform: scale(1.15);
+        text-shadow: 0 0 35px #00c9ff;
+    }
+}
+
+.timer-glow {
+    color: #65e6ff;
+    text-shadow: 0 0 20px #00c9ff;
+}
+
+.highlight {
+    color: #65ff9b !important;
+    animation: messageFlash 0.5s ease infinite alternate;
+}
+
+@keyframes messageFlash {
+    from {
+        opacity: 0.6;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.success-text {
+    color: #65ff9b !important;
+}
+
+.error-text {
+    color: #ff7777 !important;
+}
+
+.score-animation {
+    color: #65ff9b;
+    animation: scorePop 0.7s ease;
+}
+
+@keyframes scorePop {
+    0% {
+        transform: scale(0.3);
+        opacity: 0;
+    }
+    70% {
+        transform: scale(1.25);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}

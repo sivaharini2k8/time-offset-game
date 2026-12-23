@@ -26,23 +26,57 @@ startBtn.addEventListener("click", showLevelIntro);
 
 function showLevelIntro() {
     clearInterval(timer);
+    gameRunning = false;
+
     game.innerHTML = `
-        <h2>TIME OFFSET</h2>
-        <h3>${levels[currentLevel].title}</h3>
+        <div class="screen-animation">
+            <h2>TIME OFFSET</h2>
+            <h3>${levels[currentLevel].title}</h3>
 
-        <p>Welcome to the Time Offset challenge!</p>
+            <p>Welcome to the Time Offset challenge!</p>
 
-        <p>Observe the countdown and press the button
-        when the target time appears.</p>
+            <p>Observe the countdown and press the button
+            when the target time appears.</p>
 
-        <p>Level ${currentLevel} has a ${levels[currentLevel].delay}-second
-        offset.</p>
+            <p>Target time: <strong>${levels[currentLevel].delay}</strong> seconds</p>
 
-        <button id="playBtn">PLAY</button>
+            <button id="playBtn">PLAY</button>
+        </div>
     `;
 
     document.getElementById("playBtn")
-        .addEventListener("click", startGame);
+        .addEventListener("click", startCountdown);
+}
+
+function startCountdown() {
+    let count = 3;
+
+    game.innerHTML = `
+        <h2>GET READY!</h2>
+        <h1 id="readyCount" class="pulse">${count}</h1>
+        <p>Prepare for the challenge...</p>
+    `;
+
+    const countdown = setInterval(function () {
+        count--;
+
+        const display = document.getElementById("readyCount");
+
+        if (!display) {
+            clearInterval(countdown);
+            return;
+        }
+
+        if (count > 0) {
+            display.textContent = count;
+            display.classList.remove("pulse");
+            void display.offsetWidth;
+            display.classList.add("pulse");
+        } else {
+            clearInterval(countdown);
+            startGame();
+        }
+    }, 1000);
 }
 
 function startGame() {
@@ -55,20 +89,22 @@ function startGame() {
     gameRunning = true;
 
     game.innerHTML = `
-        <h2>${level.title}</h2>
+        <div class="screen-animation">
+            <h2>${level.title}</h2>
 
-        <h3>Time Offset Challenge</h3>
+            <h3>TIME OFFSET CHALLENGE</h3>
 
-        <p>Press the button when the countdown reaches
-        <strong>${targetTime}</strong>.</p>
+            <p>Press when the countdown reaches
+            <strong>${targetTime}</strong>.</p>
 
-        <h1 id="timerDisplay">${timeLeft}</h1>
+            <h1 id="timerDisplay" class="timer-glow">${timeLeft}</h1>
 
-        <p id="message">Get Ready!</p>
+            <p id="message">Watch carefully!</p>
 
-        <button id="actionBtn">PRESS NOW</button>
+            <button id="actionBtn">PRESS NOW</button>
 
-        <p>Score: <span id="scoreDisplay">${score}</span></p>
+            <p>Score: <span id="scoreDisplay">${score}</span></p>
+        </div>
     `;
 
     document.getElementById("actionBtn")
@@ -79,12 +115,19 @@ function startGame() {
 
         timeLeft--;
 
-        document.getElementById("timerDisplay").textContent =
-            timeLeft;
+        const display = document.getElementById("timerDisplay");
+
+        if (display) {
+            display.textContent = timeLeft;
+            display.classList.remove("pulse");
+            void display.offsetWidth;
+            display.classList.add("pulse");
+        }
 
         if (timeLeft === targetTime) {
             document.getElementById("message").textContent =
                 "NOW! PRESS THE BUTTON!";
+            document.getElementById("message").classList.add("highlight");
         }
 
         if (timeLeft <= 0) {
@@ -110,20 +153,22 @@ function finishGame(won) {
 
     if (won) {
         game.innerHTML = `
-            <h2>LEVEL COMPLETED!</h2>
+            <div class="screen-animation">
+                <h2 class="success-text">LEVEL COMPLETED!</h2>
 
-            <h1>+10 Points</h1>
+                <h1 class="score-animation">+10</h1>
 
-            <p>Great! You understood the time offset.</p>
+                <p>Excellent timing!</p>
 
-            <p>Total Score: ${score}</p>
+                <p>Total Score: ${score}</p>
 
-            ${
-                currentLevel === 1
-                ? `<button id="nextBtn">NEXT LEVEL</button>`
-                : `<h2>YOU COMPLETED THE GAME!</h2>
-                   <button id="restartBtn">PLAY AGAIN</button>`
-            }
+                ${
+                    currentLevel === 1
+                    ? `<button id="nextBtn">NEXT LEVEL</button>`
+                    : `<h2>YOU COMPLETED THE GAME!</h2>
+                       <button id="restartBtn">PLAY AGAIN</button>`
+                }
+            </div>
         `;
 
         if (currentLevel === 1) {
@@ -139,18 +184,20 @@ function finishGame(won) {
 
     } else {
         game.innerHTML = `
-            <h2>TRY AGAIN!</h2>
+            <div class="screen-animation">
+                <h2 class="error-text">TRY AGAIN!</h2>
 
-            <p>You missed the correct time.</p>
+                <p>You missed the correct time.</p>
 
-            <p>Total Score: ${score}</p>
+                <p>Total Score: ${score}</p>
 
-            <button id="retryBtn">RETRY LEVEL</button>
-            <button id="restartBtn">RESTART GAME</button>
+                <button id="retryBtn">RETRY LEVEL</button>
+                <button id="restartBtn">RESTART GAME</button>
+            </div>
         `;
 
         document.getElementById("retryBtn")
-            .addEventListener("click", startGame);
+            .addEventListener("click", startCountdown);
 
         document.getElementById("restartBtn")
             .addEventListener("click", restartGame);
@@ -158,6 +205,7 @@ function finishGame(won) {
 }
 
 function restartGame() {
+    clearInterval(timer);
     currentLevel = 1;
     score = 0;
     showLevelIntro();
