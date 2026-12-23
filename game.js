@@ -643,10 +643,22 @@ function restartGame() {
 
     showLevelIntro();
 }
-// PHASE 10 - KEYBOARD CONTROLS
+// PHASE 11 - COMPLETE KEYBOARD CONTROLS
 
 document.addEventListener("keydown", function (event) {
 
+    // Prevent repeated key actions
+    if (event.repeat) return;
+
+    // Ignore keyboard shortcuts while typing
+    if (
+        event.target.tagName === "INPUT" ||
+        event.target.tagName === "TEXTAREA"
+    ) return;
+
+    const key = event.key.toLowerCase();
+
+    // SPACE / ENTER - PRESS NOW
     if (event.code === "Space" || event.code === "Enter") {
 
         if (gameRunning && !gamePaused) {
@@ -655,11 +667,56 @@ document.addEventListener("keydown", function (event) {
         }
     }
 
-    if (event.key.toLowerCase() === "p") {
+    // P - PAUSE / RESUME
+    if (key === "p") {
 
         if (gameRunning) {
             togglePause();
         }
+    }
+
+    // ESCAPE - PAUSE
+    if (event.key === "Escape") {
+
+        if (gameRunning && !gamePaused) {
+            togglePause();
+        }
+    }
+
+    // R - RESTART GAME
+    if (key === "r") {
+
+        if (gameRunning || gamePaused) {
+            restartGame();
+        } else {
+            const restartBtn = document.getElementById("restartBtn");
+
+            if (restartBtn) restartBtn.click();
+        }
+    }
+
+    // T - RETRY LEVEL
+    if (key === "t") {
+
+        const retryBtn = document.getElementById("retryBtn");
+
+        if (retryBtn) retryBtn.click();
+    }
+
+    // M - SOUND ON / OFF
+    if (key === "m") {
+
+        const soundBtn = document.getElementById("soundBtn");
+
+        if (soundBtn) soundBtn.click();
+    }
+
+    // N - NEXT LEVEL
+    if (key === "n") {
+
+        const nextBtn = document.getElementById("nextBtn");
+
+        if (nextBtn) nextBtn.click();
     }
 
 });
