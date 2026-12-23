@@ -1,5 +1,5 @@
 
-// PHASE 8 - SOUND ON/OFF + PAUSE & RESUME + BEST SCORE
+// PHASE 9 - GAME STATISTICS + SOUND + PAUSE + BEST SCORE
 
 // SOUND SYSTEM
 
@@ -56,7 +56,7 @@ function errorSound() {
     playSound(250, 0.3, "triangle");
 }
 
-// SOUND ON / OFF BUTTON
+// SOUND ON / OFF
 
 function attachSoundToggle() {
 
@@ -77,7 +77,6 @@ function attachSoundToggle() {
         if (soundEnabled) {
             clickSound();
         }
-
     });
 }
 
@@ -101,6 +100,10 @@ let targetTime = 0;
 let gameRunning = false;
 let gamePaused = false;
 
+// GAME SESSION TRACKER
+
+let gameSessionActive = false;
+
 // ONLY TWO LEVELS
 
 const levels = {
@@ -116,6 +119,92 @@ const levels = {
         title: "Level 2 - Challenge"
     }
 };
+
+// PHASE 9 - STATISTICS SYSTEM
+
+function loadStatistics() {
+
+    const savedStats = localStorage.getItem("timeOffsetStats");
+
+    if (savedStats) {
+
+        try {
+
+            const parsedStats = JSON.parse(savedStats);
+
+            return {
+                totalGames: Number(parsedStats.totalGames) || 0,
+                levelsCompleted: Number(parsedStats.levelsCompleted) || 0,
+                totalAttempts: Number(parsedStats.totalAttempts) || 0
+            };
+
+        } catch (error) {
+
+            console.warn("Statistics data could not be loaded.");
+
+        }
+    }
+
+    return {
+        totalGames: 0,
+        levelsCompleted: 0,
+        totalAttempts: 0
+    };
+}
+
+let statistics = loadStatistics();
+
+function saveStatistics() {
+
+    localStorage.setItem(
+        "timeOffsetStats",
+        JSON.stringify(statistics)
+    );
+}
+
+function getWinRate() {
+
+    if (statistics.totalAttempts === 0) {
+        return 0;
+    }
+
+    return Math.round(
+        (statistics.levelsCompleted / statistics.totalAttempts) * 100
+    );
+}
+
+function showStatistics() {
+
+    return `
+        <div class="statistics-panel">
+
+            <h3>GAME STATISTICS</h3>
+
+            <p>
+                Total Games Played:
+                <strong>${statistics.totalGames}</strong>
+            </p>
+
+            <p>
+                Levels Completed:
+                <strong>${statistics.levelsCompleted}</strong>
+            </p>
+
+            <p>
+                Total Attempts:
+                <strong>${statistics.totalAttempts}</strong>
+            </p>
+
+            <p>
+                Win Rate:
+                <strong>${getWinRate()}%</strong>
+            </p>
+
+        </div>
+    `;
+}
+
+// START BUTTON
 
 startBtn.addEventListener("click", showLevelIntro);
 
@@ -150,6 +239,8 @@ function showLevelIntro() {
 
             <h3>Best Score: ${bestScore}</h3>
 
+            ${showStatistics()}
+
             <button id="soundBtn">SOUND ON</button>
 
             <button id="playBtn">PLAY</button>
@@ -168,6 +259,16 @@ function showLevelIntro() {
 function startCountdown() {
 
     clearInterval(countdownTimer);
+
+    // Count a new game only once per game session.
+    if (!gameSessionActive) {
+
+        statistics.totalGames++;
+
+        saveStatistics();
+
+        gameSessionActive = true;
+    }
 
     gameRunning = false;
     gamePaused = false;
@@ -412,7 +513,6 @@ function updateBestScore() {
             "timeOffsetBestScore",
             bestScore
         );
-
     }
 }
 
@@ -420,10 +520,21 @@ function updateBestScore() {
 
 function finishGame(won) {
 
+    if (!gameRunning) return;
+
     gameRunning = false;
     gamePaused = false;
 
     clearInterval(timer);
+
+    // Update statistics for this completed attempt.
+    statistics.totalAttempts++;
+
+    if (won) {
+        statistics.levelsCompleted++;
+    }
+
+    saveStatistics();
 
     updateBestScore();
 
@@ -443,6 +554,8 @@ function finishGame(won) {
                 <p>Total Score: ${score}</p>
 
                 <p>Best Score: ${bestScore}</p>
+
+                ${showStatistics()}
 
                 <button id="soundBtn">SOUND ON</button>
 
@@ -491,6 +604,8 @@ function finishGame(won) {
 
                 <p>Best Score: ${bestScore}</p>
 
+                ${showStatistics()}
+
                 <button id="soundBtn">SOUND ON</button>
 
                 <button id="retryBtn">RETRY LEVEL</button>
@@ -524,6 +639,7 @@ function restartGame() {
     gameRunning = false;
     gamePaused = false;
 
-    showLevelIntro();
+    gameSessionActive = false;
 
+    showLevelIntro();
 }
