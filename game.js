@@ -1,5 +1,5 @@
 
-// PHASE 6 - BEST SCORE + SOUND EFFECTS
+// PHASE 7 - PAUSE & RESUME + BEST SCORE + SOUND EFFECTS
 
 // SOUND SYSTEM
 
@@ -57,14 +57,18 @@ const game = document.getElementById("game");
 
 let currentLevel = 1;
 let score = 0;
+
 let bestScore =
     Number(localStorage.getItem("timeOffsetBestScore")) || 0;
 
 let timer = null;
+let countdownTimer = null;
+
 let timeLeft = 0;
 let targetTime = 0;
+
 let gameRunning = false;
-let countdownTimer = null;
+let gamePaused = false;
 
 // ONLY TWO LEVELS
 
@@ -74,6 +78,7 @@ const levels = {
         duration: 15,
         title: "Level 1 - Beginner"
     },
+
     2: {
         delay: 2,
         duration: 12,
@@ -90,23 +95,31 @@ function showLevelIntro() {
     clearInterval(countdownTimer);
 
     gameRunning = false;
+    gamePaused = false;
 
     game.innerHTML = `
         <div class="screen-animation">
+
             <h2>TIME OFFSET</h2>
+
             <h3>${levels[currentLevel].title}</h3>
 
             <p>Welcome to the Time Offset challenge!</p>
 
-            <p>Observe the countdown and press the button
-            when the target time appears.</p>
+            <p>
+                Observe the countdown and press the button
+                when the target time appears.
+            </p>
 
-            <p>Target time:
-            <strong>${levels[currentLevel].delay}</strong> seconds</p>
+            <p>
+                Target time:
+                <strong>${levels[currentLevel].delay}</strong> seconds
+            </p>
 
             <h3>Best Score: ${bestScore}</h3>
 
             <button id="playBtn">PLAY</button>
+
         </div>
     `;
 
@@ -119,17 +132,23 @@ function showLevelIntro() {
 function startCountdown() {
     clearInterval(countdownTimer);
 
+    gameRunning = false;
+    gamePaused = false;
+
     let count = 3;
 
     game.innerHTML = `
         <h2>GET READY!</h2>
+
         <h1 id="readyCount" class="pulse">${count}</h1>
+
         <p>Prepare for the challenge...</p>
     `;
 
     countdownSound();
 
     countdownTimer = setInterval(function () {
+
         count--;
 
         const display = document.getElementById("readyCount");
@@ -140,16 +159,22 @@ function startCountdown() {
         }
 
         if (count > 0) {
+
             display.textContent = count;
+
             countdownSound();
 
             display.classList.remove("pulse");
             void display.offsetWidth;
             display.classList.add("pulse");
+
         } else {
+
             clearInterval(countdownTimer);
             startGame();
+
         }
+
     }, 1000);
 }
 
@@ -162,18 +187,23 @@ function startGame() {
 
     timeLeft = level.duration;
     targetTime = level.delay;
+
     gameRunning = true;
+    gamePaused = false;
 
     countdownSound();
 
     game.innerHTML = `
         <div class="screen-animation">
+
             <h2>${level.title}</h2>
 
             <h3>TIME OFFSET CHALLENGE</h3>
 
-            <p>Press when the countdown reaches
-            <strong>${targetTime}</strong>.</p>
+            <p>
+                Press when the countdown reaches
+                <strong>${targetTime}</strong>.
+            </p>
 
             <h1 id="timerDisplay" class="timer-glow">
                 ${timeLeft}
@@ -183,87 +213,182 @@ function startGame() {
 
             <button id="actionBtn">PRESS NOW</button>
 
-            <p>Score: <span id="scoreDisplay">${score}</span></p>
+            <button id="pauseBtn">PAUSE</button>
 
-            <p>Best Score: <span id="bestScoreDisplay">${bestScore}</span></p>
+            <p>
+                Score:
+                <span id="scoreDisplay">${score}</span>
+            </p>
+
+            <p>
+                Best Score:
+                <span id="bestScoreDisplay">${bestScore}</span>
+            </p>
+
         </div>
     `;
 
     document.getElementById("actionBtn")
         .addEventListener("click", checkAnswer);
 
+    document.getElementById("pauseBtn")
+        .addEventListener("click", togglePause);
+
+    startGameTimer();
+}
+
+// GAME TIMER
+
+function startGameTimer() {
+
+    clearInterval(timer);
+
     timer = setInterval(function () {
-        if (!gameRunning) return;
+
+        if (!gameRunning || gamePaused) return;
 
         timeLeft--;
 
         const display = document.getElementById("timerDisplay");
 
         if (display) {
+
             display.textContent = timeLeft;
+
             display.classList.remove("pulse");
             void display.offsetWidth;
             display.classList.add("pulse");
+
         }
 
         if (timeLeft === targetTime) {
+
             document.getElementById("message").textContent =
                 "NOW! PRESS THE BUTTON!";
 
             document.getElementById("message")
                 .classList.add("highlight");
+
         }
 
         if (timeLeft <= 0) {
+
             errorSound();
             finishGame(false);
+
         }
+
     }, 1000);
+}
+
+// PAUSE & RESUME SYSTEM
+
+function togglePause() {
+
+    if (!gameRunning) return;
+
+    const pauseBtn = document.getElementById("pauseBtn");
+    const actionBtn = document.getElementById("actionBtn");
+    const message = document.getElementById("message");
+
+    if (!gamePaused) {
+
+        // PAUSE GAME
+
+        gamePaused = true;
+
+        clearInterval(timer);
+
+        message.textContent = "GAME PAUSED!";
+
+        pauseBtn.textContent = "RESUME";
+
+        actionBtn.disabled = true;
+
+        clickSound();
+
+    } else {
+
+        // RESUME GAME
+
+        gamePaused = false;
+
+        message.textContent =
+            timeLeft <= targetTime
+            ? "NOW! PRESS THE BUTTON!"
+            : "Watch carefully!";
+
+        pauseBtn.textContent = "PAUSE";
+
+        actionBtn.disabled = false;
+
+        clickSound();
+
+        startGameTimer();
+
+    }
 }
 
 // CHECK ANSWER
 
 function checkAnswer() {
-    if (!gameRunning) return;
+
+    if (!gameRunning || gamePaused) return;
 
     clickSound();
 
     if (timeLeft === targetTime) {
+
         score += 10;
 
         successSound();
+
         finishGame(true);
+
     } else {
+
         errorSound();
+
         finishGame(false);
+
     }
 }
 
 // UPDATE BEST SCORE
 
 function updateBestScore() {
+
     if (score > bestScore) {
+
         bestScore = score;
 
         localStorage.setItem(
             "timeOffsetBestScore",
             bestScore
         );
+
     }
 }
 
 // FINISH GAME
 
 function finishGame(won) {
+
     gameRunning = false;
+    gamePaused = false;
+
     clearInterval(timer);
 
     updateBestScore();
 
     if (won) {
+
         game.innerHTML = `
             <div class="screen-animation">
-                <h2 class="success-text">LEVEL COMPLETED!</h2>
+
+                <h2 class="success-text">
+                    LEVEL COMPLETED!
+                </h2>
 
                 <h1 class="score-animation">+10</h1>
 
@@ -276,26 +401,38 @@ function finishGame(won) {
                 ${
                     currentLevel === 1
                     ? `<button id="nextBtn">NEXT LEVEL</button>`
-                    : `<h2>YOU COMPLETED THE GAME!</h2>
-                       <button id="restartBtn">PLAY AGAIN</button>`
+                    : `
+                        <h2>YOU COMPLETED THE GAME!</h2>
+                        <button id="restartBtn">PLAY AGAIN</button>
+                    `
                 }
+
             </div>
         `;
 
         if (currentLevel === 1) {
+
             document.getElementById("nextBtn")
                 .addEventListener("click", function () {
+
                     currentLevel = 2;
+
                     showLevelIntro();
+
                 });
+
         } else {
+
             document.getElementById("restartBtn")
                 .addEventListener("click", restartGame);
+
         }
 
     } else {
+
         game.innerHTML = `
             <div class="screen-animation">
+
                 <h2 class="error-text">TRY AGAIN!</h2>
 
                 <p>You missed the correct time.</p>
@@ -305,7 +442,9 @@ function finishGame(won) {
                 <p>Best Score: ${bestScore}</p>
 
                 <button id="retryBtn">RETRY LEVEL</button>
+
                 <button id="restartBtn">RESTART GAME</button>
+
             </div>
         `;
 
@@ -314,17 +453,23 @@ function finishGame(won) {
 
         document.getElementById("restartBtn")
             .addEventListener("click", restartGame);
+
     }
 }
 
 // RESTART GAME
 
 function restartGame() {
+
     clearInterval(timer);
     clearInterval(countdownTimer);
 
     currentLevel = 1;
     score = 0;
 
+    gameRunning = false;
+    gamePaused = false;
+
     showLevelIntro();
+
 }
