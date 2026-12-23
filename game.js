@@ -1,5 +1,5 @@
 
-// PHASE 7 - PAUSE & RESUME + BEST SCORE + SOUND EFFECTS
+// PHASE 8 - SOUND ON/OFF + PAUSE & RESUME + BEST SCORE
 
 // SOUND SYSTEM
 
@@ -8,7 +8,12 @@ const AudioContextClass =
 
 const audioContext = new AudioContextClass();
 
+let soundEnabled = true;
+
 function playSound(frequency, duration = 0.15, type = "sine") {
+
+    if (!soundEnabled) return;
+
     if (audioContext.state === "suspended") {
         audioContext.resume();
     }
@@ -23,6 +28,7 @@ function playSound(frequency, duration = 0.15, type = "sine") {
     oscillator.frequency.value = frequency;
 
     gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+
     gain.gain.exponentialRampToValueAtTime(
         0.001,
         audioContext.currentTime + duration
@@ -48,6 +54,31 @@ function successSound() {
 
 function errorSound() {
     playSound(250, 0.3, "triangle");
+}
+
+// SOUND ON / OFF BUTTON
+
+function attachSoundToggle() {
+
+    const soundBtn = document.getElementById("soundBtn");
+
+    if (!soundBtn) return;
+
+    soundBtn.textContent =
+        soundEnabled ? "SOUND ON" : "SOUND OFF";
+
+    soundBtn.addEventListener("click", function () {
+
+        soundEnabled = !soundEnabled;
+
+        soundBtn.textContent =
+            soundEnabled ? "SOUND ON" : "SOUND OFF";
+
+        if (soundEnabled) {
+            clickSound();
+        }
+
+    });
 }
 
 // GAME ELEMENTS
@@ -91,6 +122,7 @@ startBtn.addEventListener("click", showLevelIntro);
 // LEVEL INTRO
 
 function showLevelIntro() {
+
     clearInterval(timer);
     clearInterval(countdownTimer);
 
@@ -118,10 +150,14 @@ function showLevelIntro() {
 
             <h3>Best Score: ${bestScore}</h3>
 
+            <button id="soundBtn">SOUND ON</button>
+
             <button id="playBtn">PLAY</button>
 
         </div>
     `;
+
+    attachSoundToggle();
 
     document.getElementById("playBtn")
         .addEventListener("click", startCountdown);
@@ -130,6 +166,7 @@ function showLevelIntro() {
 // COUNTDOWN
 
 function startCountdown() {
+
     clearInterval(countdownTimer);
 
     gameRunning = false;
@@ -138,12 +175,20 @@ function startCountdown() {
     let count = 3;
 
     game.innerHTML = `
-        <h2>GET READY!</h2>
+        <div class="screen-animation">
 
-        <h1 id="readyCount" class="pulse">${count}</h1>
+            <h2>GET READY!</h2>
 
-        <p>Prepare for the challenge...</p>
+            <h1 id="readyCount" class="pulse">${count}</h1>
+
+            <p>Prepare for the challenge...</p>
+
+            <button id="soundBtn">SOUND ON</button>
+
+        </div>
     `;
+
+    attachSoundToggle();
 
     countdownSound();
 
@@ -181,6 +226,7 @@ function startCountdown() {
 // START GAME
 
 function startGame() {
+
     clearInterval(timer);
 
     const level = levels[currentLevel];
@@ -215,6 +261,8 @@ function startGame() {
 
             <button id="pauseBtn">PAUSE</button>
 
+            <button id="soundBtn">SOUND ON</button>
+
             <p>
                 Score:
                 <span id="scoreDisplay">${score}</span>
@@ -233,6 +281,8 @@ function startGame() {
 
     document.getElementById("pauseBtn")
         .addEventListener("click", togglePause);
+
+    attachSoundToggle();
 
     startGameTimer();
 }
@@ -281,7 +331,7 @@ function startGameTimer() {
     }, 1000);
 }
 
-// PAUSE & RESUME SYSTEM
+// PAUSE & RESUME
 
 function togglePause() {
 
@@ -292,8 +342,6 @@ function togglePause() {
     const message = document.getElementById("message");
 
     if (!gamePaused) {
-
-        // PAUSE GAME
 
         gamePaused = true;
 
@@ -308,8 +356,6 @@ function togglePause() {
         clickSound();
 
     } else {
-
-        // RESUME GAME
 
         gamePaused = false;
 
@@ -398,6 +444,8 @@ function finishGame(won) {
 
                 <p>Best Score: ${bestScore}</p>
 
+                <button id="soundBtn">SOUND ON</button>
+
                 ${
                     currentLevel === 1
                     ? `<button id="nextBtn">NEXT LEVEL</button>`
@@ -409,6 +457,8 @@ function finishGame(won) {
 
             </div>
         `;
+
+        attachSoundToggle();
 
         if (currentLevel === 1) {
 
@@ -441,12 +491,16 @@ function finishGame(won) {
 
                 <p>Best Score: ${bestScore}</p>
 
+                <button id="soundBtn">SOUND ON</button>
+
                 <button id="retryBtn">RETRY LEVEL</button>
 
                 <button id="restartBtn">RESTART GAME</button>
 
             </div>
         `;
+
+        attachSoundToggle();
 
         document.getElementById("retryBtn")
             .addEventListener("click", startCountdown);
