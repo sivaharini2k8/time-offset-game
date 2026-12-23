@@ -1,5 +1,7 @@
 
-// PHASE 5 - SOUND EFFECTS
+// PHASE 6 - BEST SCORE + SOUND EFFECTS
+
+// SOUND SYSTEM
 
 const AudioContextClass =
     window.AudioContext || window.webkitAudioContext;
@@ -55,6 +57,9 @@ const game = document.getElementById("game");
 
 let currentLevel = 1;
 let score = 0;
+let bestScore =
+    Number(localStorage.getItem("timeOffsetBestScore")) || 0;
+
 let timer = null;
 let timeLeft = 0;
 let targetTime = 0;
@@ -98,6 +103,8 @@ function showLevelIntro() {
 
             <p>Target time:
             <strong>${levels[currentLevel].delay}</strong> seconds</p>
+
+            <h3>Best Score: ${bestScore}</h3>
 
             <button id="playBtn">PLAY</button>
         </div>
@@ -176,8 +183,9 @@ function startGame() {
 
             <button id="actionBtn">PRESS NOW</button>
 
-            <p>Score:
-            <span id="scoreDisplay">${score}</span></p>
+            <p>Score: <span id="scoreDisplay">${score}</span></p>
+
+            <p>Best Score: <span id="bestScoreDisplay">${bestScore}</span></p>
         </div>
     `;
 
@@ -231,11 +239,26 @@ function checkAnswer() {
     }
 }
 
+// UPDATE BEST SCORE
+
+function updateBestScore() {
+    if (score > bestScore) {
+        bestScore = score;
+
+        localStorage.setItem(
+            "timeOffsetBestScore",
+            bestScore
+        );
+    }
+}
+
 // FINISH GAME
 
 function finishGame(won) {
     gameRunning = false;
     clearInterval(timer);
+
+    updateBestScore();
 
     if (won) {
         game.innerHTML = `
@@ -247,6 +270,8 @@ function finishGame(won) {
                 <p>Excellent timing!</p>
 
                 <p>Total Score: ${score}</p>
+
+                <p>Best Score: ${bestScore}</p>
 
                 ${
                     currentLevel === 1
@@ -276,6 +301,8 @@ function finishGame(won) {
                 <p>You missed the correct time.</p>
 
                 <p>Total Score: ${score}</p>
+
+                <p>Best Score: ${bestScore}</p>
 
                 <button id="retryBtn">RETRY LEVEL</button>
                 <button id="restartBtn">RESTART GAME</button>
