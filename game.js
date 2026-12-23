@@ -643,3 +643,23 @@ function restartGame() {
 
     showLevelIntro();
 }
+// PHASE 10 - KEYBOARD CONTROLS
+
+document.addEventListener("keydown", function (event) {
+
+    if (event.code === "Space" || event.code === "Enter") {
+
+        if (gameRunning && !gamePaused) {
+            event.preventDefault();
+            checkAnswer();
+        }
+    }
+
+    if (event.key.toLowerCase() === "p") {
+
+        if (gameRunning) {
+            togglePause();
+        }
+    }
+
+});
