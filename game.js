@@ -1,4 +1,55 @@
 
+// PHASE 5 - SOUND EFFECTS
+
+const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+const audioContext = new AudioContextClass();
+
+function playSound(frequency, duration = 0.15, type = "sine") {
+    if (audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + duration
+    );
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+}
+
+function clickSound() {
+    playSound(500, 0.1);
+}
+
+function countdownSound() {
+    playSound(700, 0.2);
+}
+
+function successSound() {
+    playSound(600, 0.15);
+    setTimeout(() => playSound(800, 0.2), 150);
+    setTimeout(() => playSound(1000, 0.3), 300);
+}
+
+function errorSound() {
+    playSound(250, 0.3, "triangle");
+}
+
+// GAME ELEMENTS
+
 const startBtn = document.getElementById("startBtn");
 const game = document.getElementById("game");
 
@@ -8,6 +59,9 @@ let timer = null;
 let timeLeft = 0;
 let targetTime = 0;
 let gameRunning = false;
+let countdownTimer = null;
+
+// ONLY TWO LEVELS
 
 const levels = {
     1: {
@@ -24,8 +78,12 @@ const levels = {
 
 startBtn.addEventListener("click", showLevelIntro);
 
+// LEVEL INTRO
+
 function showLevelIntro() {
     clearInterval(timer);
+    clearInterval(countdownTimer);
+
     gameRunning = false;
 
     game.innerHTML = `
@@ -38,7 +96,8 @@ function showLevelIntro() {
             <p>Observe the countdown and press the button
             when the target time appears.</p>
 
-            <p>Target time: <strong>${levels[currentLevel].delay}</strong> seconds</p>
+            <p>Target time:
+            <strong>${levels[currentLevel].delay}</strong> seconds</p>
 
             <button id="playBtn">PLAY</button>
         </div>
@@ -48,7 +107,11 @@ function showLevelIntro() {
         .addEventListener("click", startCountdown);
 }
 
+// COUNTDOWN
+
 function startCountdown() {
+    clearInterval(countdownTimer);
+
     let count = 3;
 
     game.innerHTML = `
@@ -57,27 +120,33 @@ function startCountdown() {
         <p>Prepare for the challenge...</p>
     `;
 
-    const countdown = setInterval(function () {
+    countdownSound();
+
+    countdownTimer = setInterval(function () {
         count--;
 
         const display = document.getElementById("readyCount");
 
         if (!display) {
-            clearInterval(countdown);
+            clearInterval(countdownTimer);
             return;
         }
 
         if (count > 0) {
             display.textContent = count;
+            countdownSound();
+
             display.classList.remove("pulse");
             void display.offsetWidth;
             display.classList.add("pulse");
         } else {
-            clearInterval(countdown);
+            clearInterval(countdownTimer);
             startGame();
         }
     }, 1000);
 }
+
+// START GAME
 
 function startGame() {
     clearInterval(timer);
@@ -88,6 +157,8 @@ function startGame() {
     targetTime = level.delay;
     gameRunning = true;
 
+    countdownSound();
+
     game.innerHTML = `
         <div class="screen-animation">
             <h2>${level.title}</h2>
@@ -97,13 +168,16 @@ function startGame() {
             <p>Press when the countdown reaches
             <strong>${targetTime}</strong>.</p>
 
-            <h1 id="timerDisplay" class="timer-glow">${timeLeft}</h1>
+            <h1 id="timerDisplay" class="timer-glow">
+                ${timeLeft}
+            </h1>
 
             <p id="message">Watch carefully!</p>
 
             <button id="actionBtn">PRESS NOW</button>
 
-            <p>Score: <span id="scoreDisplay">${score}</span></p>
+            <p>Score:
+            <span id="scoreDisplay">${score}</span></p>
         </div>
     `;
 
@@ -127,25 +201,37 @@ function startGame() {
         if (timeLeft === targetTime) {
             document.getElementById("message").textContent =
                 "NOW! PRESS THE BUTTON!";
-            document.getElementById("message").classList.add("highlight");
+
+            document.getElementById("message")
+                .classList.add("highlight");
         }
 
         if (timeLeft <= 0) {
+            errorSound();
             finishGame(false);
         }
     }, 1000);
 }
 
+// CHECK ANSWER
+
 function checkAnswer() {
     if (!gameRunning) return;
 
+    clickSound();
+
     if (timeLeft === targetTime) {
         score += 10;
+
+        successSound();
         finishGame(true);
     } else {
+        errorSound();
         finishGame(false);
     }
 }
+
+// FINISH GAME
 
 function finishGame(won) {
     gameRunning = false;
@@ -204,9 +290,14 @@ function finishGame(won) {
     }
 }
 
+// RESTART GAME
+
 function restartGame() {
     clearInterval(timer);
+    clearInterval(countdownTimer);
+
     currentLevel = 1;
     score = 0;
+
     showLevelIntro();
 }
