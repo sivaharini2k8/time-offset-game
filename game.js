@@ -1,5 +1,5 @@
 
-// PHASE 9 - GAME STATISTICS + SOUND + PAUSE + BEST SCORE
+// PHASE 12 - VISUAL PROGRESS BAR + ALL PREVIOUS FEATURES
 
 // SOUND SYSTEM
 
@@ -11,7 +11,6 @@ const audioContext = new AudioContextClass();
 let soundEnabled = true;
 
 function playSound(frequency, duration = 0.15, type = "sine") {
-
     if (!soundEnabled) return;
 
     if (audioContext.state === "suspended") {
@@ -28,7 +27,6 @@ function playSound(frequency, duration = 0.15, type = "sine") {
     oscillator.frequency.value = frequency;
 
     gain.gain.setValueAtTime(0.15, audioContext.currentTime);
-
     gain.gain.exponentialRampToValueAtTime(
         0.001,
         audioContext.currentTime + duration
@@ -56,10 +54,10 @@ function errorSound() {
     playSound(250, 0.3, "triangle");
 }
 
+
 // SOUND ON / OFF
 
 function attachSoundToggle() {
-
     const soundBtn = document.getElementById("soundBtn");
 
     if (!soundBtn) return;
@@ -68,7 +66,6 @@ function attachSoundToggle() {
         soundEnabled ? "SOUND ON" : "SOUND OFF";
 
     soundBtn.addEventListener("click", function () {
-
         soundEnabled = !soundEnabled;
 
         soundBtn.textContent =
@@ -79,6 +76,7 @@ function attachSoundToggle() {
         }
     });
 }
+
 
 // GAME ELEMENTS
 
@@ -100,9 +98,8 @@ let targetTime = 0;
 let gameRunning = false;
 let gamePaused = false;
 
-// GAME SESSION TRACKER
-
 let gameSessionActive = false;
+
 
 // ONLY TWO LEVELS
 
@@ -120,16 +117,14 @@ const levels = {
     }
 };
 
+
 // PHASE 9 - STATISTICS SYSTEM
 
 function loadStatistics() {
-
     const savedStats = localStorage.getItem("timeOffsetStats");
 
     if (savedStats) {
-
         try {
-
             const parsedStats = JSON.parse(savedStats);
 
             return {
@@ -139,9 +134,7 @@ function loadStatistics() {
             };
 
         } catch (error) {
-
             console.warn("Statistics data could not be loaded.");
-
         }
     }
 
@@ -155,7 +148,6 @@ function loadStatistics() {
 let statistics = loadStatistics();
 
 function saveStatistics() {
-
     localStorage.setItem(
         "timeOffsetStats",
         JSON.stringify(statistics)
@@ -163,7 +155,6 @@ function saveStatistics() {
 }
 
 function getWinRate() {
-
     if (statistics.totalAttempts === 0) {
         return 0;
     }
@@ -174,7 +165,6 @@ function getWinRate() {
 }
 
 function showStatistics() {
-
     return `
         <div class="statistics-panel">
 
@@ -204,14 +194,15 @@ function showStatistics() {
     `;
 }
 
+
 // START BUTTON
 
 startBtn.addEventListener("click", showLevelIntro);
 
+
 // LEVEL INTRO
 
 function showLevelIntro() {
-
     clearInterval(timer);
     clearInterval(countdownTimer);
 
@@ -254,19 +245,15 @@ function showLevelIntro() {
         .addEventListener("click", startCountdown);
 }
 
+
 // COUNTDOWN
 
 function startCountdown() {
-
     clearInterval(countdownTimer);
 
-    // Count a new game only once per game session.
     if (!gameSessionActive) {
-
         statistics.totalGames++;
-
         saveStatistics();
-
         gameSessionActive = true;
     }
 
@@ -294,7 +281,6 @@ function startCountdown() {
     countdownSound();
 
     countdownTimer = setInterval(function () {
-
         count--;
 
         const display = document.getElementById("readyCount");
@@ -305,7 +291,6 @@ function startCountdown() {
         }
 
         if (count > 0) {
-
             display.textContent = count;
 
             countdownSound();
@@ -315,19 +300,35 @@ function startCountdown() {
             display.classList.add("pulse");
 
         } else {
-
             clearInterval(countdownTimer);
             startGame();
-
         }
 
     }, 1000);
 }
 
+
+// PHASE 12 - UPDATE PROGRESS BAR
+
+function updateProgressBar() {
+    const progressBar = document.getElementById("progressBar");
+
+    if (!progressBar) return;
+
+    const totalTime = levels[currentLevel].duration;
+
+    const percentage = Math.max(
+        0,
+        Math.min(100, (timeLeft / totalTime) * 100)
+    );
+
+    progressBar.style.width = percentage + "%";
+}
+
+
 // START GAME
 
 function startGame() {
-
     clearInterval(timer);
 
     const level = levels[currentLevel];
@@ -356,6 +357,12 @@ function startGame() {
                 ${timeLeft}
             </h1>
 
+            <!-- PHASE 12 PROGRESS BAR -->
+
+            <div class="progress-container">
+                <div id="progressBar" class="progress-bar"></div>
+            </div>
+
             <p id="message">Watch carefully!</p>
 
             <button id="actionBtn">PRESS NOW</button>
@@ -377,6 +384,8 @@ function startGame() {
         </div>
     `;
 
+    updateProgressBar();
+
     document.getElementById("actionBtn")
         .addEventListener("click", checkAnswer);
 
@@ -388,10 +397,10 @@ function startGame() {
     startGameTimer();
 }
 
+
 // GAME TIMER
 
 function startGameTimer() {
-
     clearInterval(timer);
 
     timer = setInterval(function () {
@@ -403,39 +412,36 @@ function startGameTimer() {
         const display = document.getElementById("timerDisplay");
 
         if (display) {
-
             display.textContent = timeLeft;
 
             display.classList.remove("pulse");
             void display.offsetWidth;
             display.classList.add("pulse");
-
         }
 
-        if (timeLeft === targetTime) {
+        // UPDATE PROGRESS BAR
+        updateProgressBar();
 
+        if (timeLeft === targetTime) {
             document.getElementById("message").textContent =
                 "NOW! PRESS THE BUTTON!";
 
             document.getElementById("message")
                 .classList.add("highlight");
-
         }
 
         if (timeLeft <= 0) {
-
             errorSound();
             finishGame(false);
-
         }
 
     }, 1000);
 }
 
+
 // PAUSE & RESUME
 
 function togglePause() {
-
     if (!gameRunning) return;
 
     const pauseBtn = document.getElementById("pauseBtn");
@@ -472,14 +478,13 @@ function togglePause() {
         clickSound();
 
         startGameTimer();
-
     }
 }
+
 
 // CHECK ANSWER
 
 function checkAnswer() {
-
     if (!gameRunning || gamePaused) return;
 
     clickSound();
@@ -497,14 +502,13 @@ function checkAnswer() {
         errorSound();
 
         finishGame(false);
-
     }
 }
+
 
 // UPDATE BEST SCORE
 
 function updateBestScore() {
-
     if (score > bestScore) {
 
         bestScore = score;
@@ -516,10 +520,10 @@ function updateBestScore() {
     }
 }
 
+
 // FINISH GAME
 
 function finishGame(won) {
-
     if (!gameRunning) return;
 
     gameRunning = false;
@@ -527,7 +531,6 @@ function finishGame(won) {
 
     clearInterval(timer);
 
-    // Update statistics for this completed attempt.
     statistics.totalAttempts++;
 
     if (won) {
@@ -581,14 +584,12 @@ function finishGame(won) {
                     currentLevel = 2;
 
                     showLevelIntro();
-
                 });
 
         } else {
 
             document.getElementById("restartBtn")
                 .addEventListener("click", restartGame);
-
         }
 
     } else {
@@ -622,14 +623,13 @@ function finishGame(won) {
 
         document.getElementById("restartBtn")
             .addEventListener("click", restartGame);
-
     }
 }
+
 
 // RESTART GAME
 
 function restartGame() {
-
     clearInterval(timer);
     clearInterval(countdownTimer);
 
@@ -643,14 +643,14 @@ function restartGame() {
 
     showLevelIntro();
 }
+
+
 // PHASE 11 - COMPLETE KEYBOARD CONTROLS
 
 document.addEventListener("keydown", function (event) {
 
-    // Prevent repeated key actions
     if (event.repeat) return;
 
-    // Ignore keyboard shortcuts while typing
     if (
         event.target.tagName === "INPUT" ||
         event.target.tagName === "TEXTAREA"
@@ -659,6 +659,7 @@ document.addEventListener("keydown", function (event) {
     const key = event.key.toLowerCase();
 
     // SPACE / ENTER - PRESS NOW
+
     if (event.code === "Space" || event.code === "Enter") {
 
         if (gameRunning && !gamePaused) {
@@ -668,6 +669,7 @@ document.addEventListener("keydown", function (event) {
     }
 
     // P - PAUSE / RESUME
+
     if (key === "p") {
 
         if (gameRunning) {
@@ -676,6 +678,7 @@ document.addEventListener("keydown", function (event) {
     }
 
     // ESCAPE - PAUSE
+
     if (event.key === "Escape") {
 
         if (gameRunning && !gamePaused) {
@@ -684,6 +687,7 @@ document.addEventListener("keydown", function (event) {
     }
 
     // R - RESTART GAME
+
     if (key === "r") {
 
         if (gameRunning || gamePaused) {
@@ -696,6 +700,7 @@ document.addEventListener("keydown", function (event) {
     }
 
     // T - RETRY LEVEL
+
     if (key === "t") {
 
         const retryBtn = document.getElementById("retryBtn");
@@ -704,6 +709,7 @@ document.addEventListener("keydown", function (event) {
     }
 
     // M - SOUND ON / OFF
+
     if (key === "m") {
 
         const soundBtn = document.getElementById("soundBtn");
@@ -712,6 +718,7 @@ document.addEventListener("keydown", function (event) {
     }
 
     // N - NEXT LEVEL
+
     if (key === "n") {
 
         const nextBtn = document.getElementById("nextBtn");
