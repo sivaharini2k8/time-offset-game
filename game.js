@@ -1,6 +1,6 @@
 
 // TIME OFFSET GAME
-// PHASE 18 - LEVEL-WISE BEST SCORE SYSTEM
+// PHASE 19 - FINAL GAME COMPLETION DASHBOARD
 // ALL PREVIOUS FEATURES INCLUDED
 // EXACTLY TWO LEVELS
 
@@ -142,8 +142,6 @@ let levelBestScores = {
     2: Number(localStorage.getItem("timeOffsetLevel2BestScore")) || 0
 };
 
-// Overall best score - previous feature retained
-
 let bestScore =
     Number(localStorage.getItem("timeOffsetBestScore")) || 0;
 
@@ -157,12 +155,9 @@ function updateBestScore() {
 
     newRecordAchieved = false;
 
-    // Update current level best score
-
     if (score > levelBestScores[currentLevel]) {
 
         levelBestScores[currentLevel] = score;
-
         newRecordAchieved = true;
 
         localStorage.setItem(
@@ -172,8 +167,6 @@ function updateBestScore() {
 
         recordSound();
     }
-
-    // Update overall best score
 
     if (score > bestScore) {
 
@@ -377,6 +370,81 @@ function showLevelBestScores() {
                 Overall Best:
                 <strong>${bestScore}</strong>
             </p>
+
+        </div>
+    `;
+}
+
+
+// ======================================
+// PHASE 19 - FINAL COMPLETION DASHBOARD
+// ======================================
+
+function showCompletionSummary() {
+
+    const unlockedCount = Object.keys(achievements)
+        .filter(id => achievements[id] === true).length;
+
+    const totalAchievements = Object.keys(achievementList).length;
+
+    return `
+        <div class="statistics-panel">
+
+            <h2>🏆 FINAL GAME SUMMARY</h2>
+
+            <h3>🎯 TOTAL SCORE</h3>
+
+            <h1 class="score-animation">${score}</h1>
+
+            <h3>📊 LEVEL-WISE BEST SCORES</h3>
+
+            <p>
+                Level 1:
+                <strong>${levelBestScores[1]}</strong>
+            </p>
+
+            <p>
+                Level 2:
+                <strong>${levelBestScores[2]}</strong>
+            </p>
+
+            <p>
+                Overall Best:
+                <strong>${bestScore}</strong>
+            </p>
+
+            <h3>📈 YOUR PERFORMANCE</h3>
+
+            <p>
+                Games Played:
+                <strong>${statistics.totalGames}</strong>
+            </p>
+
+            <p>
+                Levels Completed:
+                <strong>${statistics.levelsCompleted}</strong>
+            </p>
+
+            <p>
+                Total Attempts:
+                <strong>${statistics.totalAttempts}</strong>
+            </p>
+
+            <p>
+                Win Rate:
+                <strong>${getWinRate()}%</strong>
+            </p>
+
+            <h3>🏅 ACHIEVEMENTS</h3>
+
+            <p>
+                Unlocked:
+                <strong>
+                    ${unlockedCount} / ${totalAchievements}
+                </strong>
+            </p>
+
+            <p>Congratulations! You completed both levels!</p>
 
         </div>
     `;
@@ -900,7 +968,10 @@ function finishGame(won) {
                     currentLevel === 1
                     ? `<button id="nextBtn">NEXT LEVEL</button>`
                     : `
-                        <h2>YOU COMPLETED THE GAME!</h2>
+                        <h2>🎉 YOU COMPLETED THE GAME!</h2>
+
+                        ${showCompletionSummary()}
+
                         <button id="restartBtn">PLAY AGAIN</button>
                     `
                 }
