@@ -1,7 +1,8 @@
 
 // TIME OFFSET GAME
-// PHASE 16 - HIGH SCORE CELEBRATION EFFECTS
+// PHASE 18 - LEVEL-WISE BEST SCORE SYSTEM
 // ALL PREVIOUS FEATURES INCLUDED
+// EXACTLY TWO LEVELS
 
 // ======================================
 // SOUND SYSTEM
@@ -59,8 +60,6 @@ function errorSound() {
     playSound(250, 0.3, "triangle");
 }
 
-// PHASE 16 - NEW RECORD SOUND
-
 function recordSound() {
     playSound(700, 0.15);
     setTimeout(() => playSound(900, 0.15), 150);
@@ -103,9 +102,6 @@ const game = document.getElementById("game");
 let currentLevel = 1;
 let score = 0;
 
-let bestScore =
-    Number(localStorage.getItem("timeOffsetBestScore")) || 0;
-
 let timer = null;
 let countdownTimer = null;
 
@@ -135,6 +131,60 @@ const levels = {
         title: "Level 2 - Challenge"
     }
 };
+
+
+// ======================================
+// PHASE 18 - LEVEL-WISE BEST SCORES
+// ======================================
+
+let levelBestScores = {
+    1: Number(localStorage.getItem("timeOffsetLevel1BestScore")) || 0,
+    2: Number(localStorage.getItem("timeOffsetLevel2BestScore")) || 0
+};
+
+// Overall best score - previous feature retained
+
+let bestScore =
+    Number(localStorage.getItem("timeOffsetBestScore")) || 0;
+
+let newRecordAchieved = false;
+
+function getCurrentLevelBestScore() {
+    return levelBestScores[currentLevel];
+}
+
+function updateBestScore() {
+
+    newRecordAchieved = false;
+
+    // Update current level best score
+
+    if (score > levelBestScores[currentLevel]) {
+
+        levelBestScores[currentLevel] = score;
+
+        newRecordAchieved = true;
+
+        localStorage.setItem(
+            `timeOffsetLevel${currentLevel}BestScore`,
+            levelBestScores[currentLevel]
+        );
+
+        recordSound();
+    }
+
+    // Update overall best score
+
+    if (score > bestScore) {
+
+        bestScore = score;
+
+        localStorage.setItem(
+            "timeOffsetBestScore",
+            bestScore
+        );
+    }
+}
 
 
 // ======================================
@@ -202,23 +252,19 @@ function showStatistics() {
 
             <h3>GAME STATISTICS</h3>
 
-            <p>
-                Total Games Played:
+            <p>Total Games Played:
                 <strong>${statistics.totalGames}</strong>
             </p>
 
-            <p>
-                Levels Completed:
+            <p>Levels Completed:
                 <strong>${statistics.levelsCompleted}</strong>
             </p>
 
-            <p>
-                Total Attempts:
+            <p>Total Attempts:
                 <strong>${statistics.totalAttempts}</strong>
             </p>
 
-            <p>
-                Win Rate:
+            <p>Win Rate:
                 <strong>${getWinRate()}%</strong>
             </p>
 
@@ -308,6 +354,36 @@ function showAchievements() {
 
 
 // ======================================
+// PHASE 18 - LEVEL SCORE DISPLAY
+// ======================================
+
+function showLevelBestScores() {
+    return `
+        <div class="statistics-panel">
+
+            <h3>🏆 LEVEL BEST SCORES</h3>
+
+            <p>
+                Level 1 Best:
+                <strong>${levelBestScores[1]}</strong>
+            </p>
+
+            <p>
+                Level 2 Best:
+                <strong>${levelBestScores[2]}</strong>
+            </p>
+
+            <p>
+                Overall Best:
+                <strong>${bestScore}</strong>
+            </p>
+
+        </div>
+    `;
+}
+
+
+// ======================================
 // START BUTTON
 // ======================================
 
@@ -348,7 +424,12 @@ function showLevelIntro() {
                 <strong>${levels[currentLevel].delay}</strong> seconds
             </p>
 
-            <h3>Best Score: ${bestScore}</h3>
+            <h3>
+                Level ${currentLevel} Best:
+                ${getCurrentLevelBestScore()}
+            </h3>
+
+            ${showLevelBestScores()}
 
             ${showStatistics()}
 
@@ -529,8 +610,10 @@ function startGame() {
             </p>
 
             <p>
-                Best Score:
-                <span id="bestScoreDisplay">${bestScore}</span>
+                Level ${currentLevel} Best:
+                <span id="bestScoreDisplay">
+                    ${getCurrentLevelBestScore()}
+                </span>
             </p>
 
         </div>
@@ -721,32 +804,6 @@ function handleRoundSuccess() {
 
 
 // ======================================
-// PHASE 16 - HIGH SCORE SYSTEM
-// ======================================
-
-let newRecordAchieved = false;
-
-function updateBestScore() {
-
-    newRecordAchieved = false;
-
-    if (score > bestScore) {
-
-        bestScore = score;
-
-        newRecordAchieved = true;
-
-        localStorage.setItem(
-            "timeOffsetBestScore",
-            bestScore
-        );
-
-        recordSound();
-    }
-}
-
-
-// ======================================
 // PHASE 16 - RECORD CELEBRATION HTML
 // ======================================
 
@@ -760,7 +817,7 @@ function showRecordCelebration() {
         <div class="record-celebration">
 
             <h2 class="new-record">
-                🎉 NEW HIGH SCORE!
+                🎉 NEW LEVEL ${currentLevel} RECORD!
             </h2>
 
             <div class="record-badge">
@@ -768,7 +825,8 @@ function showRecordCelebration() {
             </div>
 
             <p class="best-score-highlight">
-                BEST SCORE: ${bestScore}
+                LEVEL ${currentLevel} BEST:
+                ${getCurrentLevelBestScore()}
             </p>
 
         </div>
@@ -825,9 +883,12 @@ function finishGame(won) {
 
                 <p>Total Score: ${score}</p>
 
-                <p class="${newRecordAchieved ? "best-score-highlight" : ""}">
-                    Best Score: ${bestScore}
+                <p>
+                    Level ${currentLevel} Best Score:
+                    <strong>${getCurrentLevelBestScore()}</strong>
                 </p>
+
+                ${showLevelBestScores()}
 
                 ${showStatistics()}
 
@@ -885,9 +946,12 @@ function finishGame(won) {
 
                 <p>Total Score: ${score}</p>
 
-                <p class="${newRecordAchieved ? "best-score-highlight" : ""}">
-                    Best Score: ${bestScore}
+                <p>
+                    Level ${currentLevel} Best Score:
+                    <strong>${getCurrentLevelBestScore()}</strong>
                 </p>
+
+                ${showLevelBestScores()}
 
                 ${showStatistics()}
 
