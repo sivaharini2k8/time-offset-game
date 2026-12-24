@@ -1,7 +1,7 @@
 
 // TIME OFFSET GAME
-// PHASE 19 - FINAL GAME COMPLETION DASHBOARD
-// ALL PREVIOUS FEATURES INCLUDED
+// PHASE 20 - FINAL GAME POLISH
+// ALL 20 PHASES COMPLETED
 // EXACTLY TWO LEVELS
 
 // ======================================
@@ -32,7 +32,6 @@ function playSound(frequency, duration = 0.15, type = "sine") {
     oscillator.frequency.value = frequency;
 
     gain.gain.setValueAtTime(0.15, audioContext.currentTime);
-
     gain.gain.exponentialRampToValueAtTime(
         0.001,
         audioContext.currentTime + duration
@@ -68,7 +67,7 @@ function recordSound() {
 
 
 // ======================================
-// SOUND ON / OFF
+// SOUND TOGGLE
 // ======================================
 
 function attachSoundToggle() {
@@ -85,9 +84,7 @@ function attachSoundToggle() {
         soundBtn.textContent =
             soundEnabled ? "SOUND ON" : "SOUND OFF";
 
-        if (soundEnabled) {
-            clickSound();
-        }
+        if (soundEnabled) clickSound();
     });
 }
 
@@ -110,12 +107,11 @@ let targetTime = 0;
 
 let gameRunning = false;
 let gamePaused = false;
-
 let gameSessionActive = false;
 
 
 // ======================================
-// ONLY TWO LEVELS
+// EXACTLY TWO LEVELS
 // ======================================
 
 const levels = {
@@ -134,7 +130,7 @@ const levels = {
 
 
 // ======================================
-// PHASE 18 - LEVEL-WISE BEST SCORES
+// LEVEL-WISE BEST SCORES
 // ======================================
 
 let levelBestScores = {
@@ -152,11 +148,9 @@ function getCurrentLevelBestScore() {
 }
 
 function updateBestScore() {
-
     newRecordAchieved = false;
 
     if (score > levelBestScores[currentLevel]) {
-
         levelBestScores[currentLevel] = score;
         newRecordAchieved = true;
 
@@ -169,7 +163,6 @@ function updateBestScore() {
     }
 
     if (score > bestScore) {
-
         bestScore = score;
 
         localStorage.setItem(
@@ -181,7 +174,7 @@ function updateBestScore() {
 
 
 // ======================================
-// PHASE 13 - COMBO SYSTEM
+// COMBO SYSTEM
 // ======================================
 
 const totalRounds = 3;
@@ -192,7 +185,7 @@ let lastRoundPoints = 10;
 
 
 // ======================================
-// PHASE 9 - STATISTICS SYSTEM
+// STATISTICS SYSTEM
 // ======================================
 
 function loadStatistics() {
@@ -230,9 +223,7 @@ function saveStatistics() {
 }
 
 function getWinRate() {
-    if (statistics.totalAttempts === 0) {
-        return 0;
-    }
+    if (statistics.totalAttempts === 0) return 0;
 
     return Math.round(
         (statistics.levelsCompleted / statistics.totalAttempts) * 100
@@ -242,7 +233,6 @@ function getWinRate() {
 function showStatistics() {
     return `
         <div class="statistics-panel">
-
             <h3>GAME STATISTICS</h3>
 
             <p>Total Games Played:
@@ -260,14 +250,13 @@ function showStatistics() {
             <p>Win Rate:
                 <strong>${getWinRate()}%</strong>
             </p>
-
         </div>
     `;
 }
 
 
 // ======================================
-// PHASE 14 - ACHIEVEMENT SYSTEM
+// ACHIEVEMENT SYSTEM
 // ======================================
 
 const achievementList = {
@@ -330,7 +319,6 @@ function unlockAchievement(id) {
 function showAchievements() {
     return `
         <div class="statistics-panel">
-
             <h3>🏅 ACHIEVEMENTS</h3>
 
             ${Object.entries(achievementList).map(([id, item]) => `
@@ -340,122 +328,165 @@ function showAchievements() {
                     ${achievements[id] ? " - UNLOCKED ✓" : " - LOCKED"}
                 </p>
             `).join("")}
-
         </div>
     `;
 }
 
 
 // ======================================
-// PHASE 18 - LEVEL SCORE DISPLAY
+// LEVEL BEST SCORES
 // ======================================
 
 function showLevelBestScores() {
     return `
         <div class="statistics-panel">
-
             <h3>🏆 LEVEL BEST SCORES</h3>
 
-            <p>
-                Level 1 Best:
+            <p>Level 1 Best:
                 <strong>${levelBestScores[1]}</strong>
             </p>
 
-            <p>
-                Level 2 Best:
+            <p>Level 2 Best:
                 <strong>${levelBestScores[2]}</strong>
             </p>
 
-            <p>
-                Overall Best:
+            <p>Overall Best:
                 <strong>${bestScore}</strong>
             </p>
-
         </div>
     `;
 }
 
 
 // ======================================
-// PHASE 19 - FINAL COMPLETION DASHBOARD
+// PHASE 20 - HOW TO PLAY
 // ======================================
 
-function showCompletionSummary() {
+function showHowToPlay() {
+    clearInterval(timer);
+    clearInterval(countdownTimer);
+    clearTimeout(countdownTimer);
 
-    const unlockedCount = Object.keys(achievements)
-        .filter(id => achievements[id] === true).length;
+    gameRunning = false;
+    gamePaused = false;
 
-    const totalAchievements = Object.keys(achievementList).length;
+    game.innerHTML = `
+        <div class="screen-animation">
 
-    return `
-        <div class="statistics-panel">
+            <h2>📖 HOW TO PLAY</h2>
 
-            <h2>🏆 FINAL GAME SUMMARY</h2>
-
-            <h3>🎯 TOTAL SCORE</h3>
-
-            <h1 class="score-animation">${score}</h1>
-
-            <h3>📊 LEVEL-WISE BEST SCORES</h3>
+            <h3>WELCOME TO TIME OFFSET!</h3>
 
             <p>
-                Level 1:
-                <strong>${levelBestScores[1]}</strong>
+                Your goal is to press the button
+                at exactly the correct countdown time.
             </p>
 
-            <p>
-                Level 2:
-                <strong>${levelBestScores[2]}</strong>
-            </p>
+            <div class="statistics-panel">
+                <h3>🎮 GAME RULES</h3>
 
-            <p>
-                Overall Best:
-                <strong>${bestScore}</strong>
-            </p>
+                <p>1. Watch the countdown carefully.</p>
+                <p>2. Wait until the target time appears.</p>
+                <p>3. Press NOW at the correct moment.</p>
+                <p>4. Complete all 3 rounds in each level.</p>
+                <p>5. Earn points and build your combo.</p>
+            </div>
 
-            <h3>📈 YOUR PERFORMANCE</h3>
+            <div class="statistics-panel">
+                <h3>⭐ SCORING SYSTEM</h3>
 
-            <p>
-                Games Played:
-                <strong>${statistics.totalGames}</strong>
-            </p>
+                <p>First successful round: 10 points</p>
+                <p>Second consecutive round: 15 points</p>
+                <p>Third consecutive round: 20 points</p>
+                <p>Incorrect timing: Attempt ends.</p>
+            </div>
 
-            <p>
-                Levels Completed:
-                <strong>${statistics.levelsCompleted}</strong>
-            </p>
+            <div class="statistics-panel">
+                <h3>⌨️ KEYBOARD CONTROLS</h3>
 
-            <p>
-                Total Attempts:
-                <strong>${statistics.totalAttempts}</strong>
-            </p>
+                <p>SPACE / ENTER - Press Now</p>
+                <p>P - Pause / Resume</p>
+                <p>ESC - Pause</p>
+                <p>R - Restart Game</p>
+                <p>T - Retry Level</p>
+                <p>M - Sound ON / OFF</p>
+                <p>N - Next Level</p>
+            </div>
 
-            <p>
-                Win Rate:
-                <strong>${getWinRate()}%</strong>
-            </p>
+            <div class="statistics-panel">
+                <h3>🏁 TWO LEVELS</h3>
 
-            <h3>🏅 ACHIEVEMENTS</h3>
+                <p>Level 1 - Beginner: 3 seconds target</p>
+                <p>Level 2 - Challenge: 2 seconds target</p>
+            </div>
 
-            <p>
-                Unlocked:
-                <strong>
-                    ${unlockedCount} / ${totalAchievements}
-                </strong>
-            </p>
+            <button id="backBtn">BACK TO MENU</button>
 
-            <p>Congratulations! You completed both levels!</p>
+            <button id="soundBtn">SOUND ON</button>
 
         </div>
     `;
+
+    document.getElementById("backBtn")
+        .addEventListener("click", showWelcomeScreen);
+
+    attachSoundToggle();
 }
 
 
 // ======================================
-// START BUTTON
+// PHASE 20 - WELCOME SCREEN
 // ======================================
 
-startBtn.addEventListener("click", showLevelIntro);
+function showWelcomeScreen() {
+    clearInterval(timer);
+    clearInterval(countdownTimer);
+    clearTimeout(countdownTimer);
+
+    gameRunning = false;
+    gamePaused = false;
+
+    game.innerHTML = `
+        <div class="screen-animation">
+
+            <h1>⏱️ TIME OFFSET</h1>
+
+            <h2>MASTER YOUR TIMING!</h2>
+
+            <p>
+                Test your timing skills.
+                Complete challenges and earn achievements.
+            </p>
+
+            <div class="statistics-panel">
+                <h3>GAME FEATURES</h3>
+
+                <p>🎯 Two challenging levels</p>
+                <p>🔥 Combo scoring system</p>
+                <p>🏆 Achievements and records</p>
+                <p>📊 Game statistics</p>
+                <p>🎵 Sound effects</p>
+            </div>
+
+            ${showLevelBestScores()}
+
+            <button id="howToBtn">HOW TO PLAY</button>
+
+            <button id="menuPlayBtn">PLAY GAME</button>
+
+            <button id="soundBtn">SOUND ON</button>
+
+        </div>
+    `;
+
+    document.getElementById("howToBtn")
+        .addEventListener("click", showHowToPlay);
+
+    document.getElementById("menuPlayBtn")
+        .addEventListener("click", showLevelIntro);
+
+    attachSoundToggle();
+}
 
 
 // ======================================
@@ -507,6 +538,8 @@ function showLevelIntro() {
 
             <button id="playBtn">PLAY</button>
 
+            <button id="menuBtn">MAIN MENU</button>
+
         </div>
     `;
 
@@ -514,11 +547,14 @@ function showLevelIntro() {
 
     document.getElementById("playBtn")
         .addEventListener("click", startCountdown);
+
+    document.getElementById("menuBtn")
+        .addEventListener("click", showWelcomeScreen);
 }
 
 
 // ======================================
-// PHASE 15 - ENHANCED COUNTDOWN
+// ENHANCED COUNTDOWN
 // ======================================
 
 function startCountdown() {
@@ -542,9 +578,7 @@ function startCountdown() {
 
             <h2>GET READY!</h2>
 
-            <h1 id="readyCount" class="pulse">
-                ${count}
-            </h1>
+            <h1 id="readyCount" class="pulse">${count}</h1>
 
             <p>Prepare for the challenge...</p>
 
@@ -554,11 +588,9 @@ function startCountdown() {
     `;
 
     attachSoundToggle();
-
     countdownSound();
 
     countdownTimer = setInterval(function () {
-
         count--;
 
         const display = document.getElementById("readyCount");
@@ -573,17 +605,13 @@ function startCountdown() {
         display.classList.add("pulse");
 
         if (count > 0) {
-
             display.textContent = count;
-
             countdownSound();
 
         } else {
-
             clearInterval(countdownTimer);
 
             display.textContent = "GO!";
-
             playSound(1000, 0.3);
 
             countdownTimer = setTimeout(function () {
@@ -596,7 +624,7 @@ function startCountdown() {
 
 
 // ======================================
-// PHASE 12 - PROGRESS BAR
+// PROGRESS BAR
 // ======================================
 
 function updateProgressBar() {
@@ -709,7 +737,6 @@ function startGameTimer() {
     clearInterval(timer);
 
     timer = setInterval(function () {
-
         if (!gameRunning || gamePaused) return;
 
         timeLeft--;
@@ -756,21 +783,17 @@ function togglePause() {
     const message = document.getElementById("message");
 
     if (!gamePaused) {
-
         gamePaused = true;
 
         clearInterval(timer);
 
         message.textContent = "GAME PAUSED!";
-
         pauseBtn.textContent = "RESUME";
-
         actionBtn.disabled = true;
 
         clickSound();
 
     } else {
-
         gamePaused = false;
 
         message.textContent =
@@ -779,11 +802,9 @@ function togglePause() {
             : "Watch carefully!";
 
         pauseBtn.textContent = "PAUSE";
-
         actionBtn.disabled = false;
 
         clickSound();
-
         startGameTimer();
     }
 }
@@ -800,6 +821,7 @@ function checkAnswer() {
 
     if (timeLeft === targetTime) {
         handleRoundSuccess();
+
     } else {
         errorSound();
         finishGame(false);
@@ -808,11 +830,10 @@ function checkAnswer() {
 
 
 // ======================================
-// PHASE 13 - ROUND SUCCESS & COMBO
+// ROUND SUCCESS & COMBO
 // ======================================
 
 function handleRoundSuccess() {
-
     combo++;
 
     lastRoundPoints = 10 + (combo - 1) * 5;
@@ -866,20 +887,16 @@ function handleRoundSuccess() {
     }
 
     updateProgressBar();
-
     startGameTimer();
 }
 
 
 // ======================================
-// PHASE 16 - RECORD CELEBRATION HTML
+// RECORD CELEBRATION
 // ======================================
 
 function showRecordCelebration() {
-
-    if (!newRecordAchieved) {
-        return "";
-    }
+    if (!newRecordAchieved) return "";
 
     return `
         <div class="record-celebration">
@@ -896,6 +913,72 @@ function showRecordCelebration() {
                 LEVEL ${currentLevel} BEST:
                 ${getCurrentLevelBestScore()}
             </p>
+
+        </div>
+    `;
+}
+
+
+// ======================================
+// FINAL COMPLETION DASHBOARD
+// ======================================
+
+function showCompletionSummary() {
+    const unlockedCount = Object.keys(achievements)
+        .filter(id => achievements[id] === true).length;
+
+    const totalAchievements =
+        Object.keys(achievementList).length;
+
+    return `
+        <div class="statistics-panel">
+
+            <h2>🏆 FINAL GAME SUMMARY</h2>
+
+            <h3>🎯 TOTAL SCORE</h3>
+
+            <h1 class="score-animation">${score}</h1>
+
+            <h3>📊 LEVEL-WISE BEST SCORES</h3>
+
+            <p>Level 1:
+                <strong>${levelBestScores[1]}</strong>
+            </p>
+
+            <p>Level 2:
+                <strong>${levelBestScores[2]}</strong>
+            </p>
+
+            <p>Overall Best:
+                <strong>${bestScore}</strong>
+            </p>
+
+            <h3>📈 YOUR PERFORMANCE</h3>
+
+            <p>Games Played:
+                <strong>${statistics.totalGames}</strong>
+            </p>
+
+            <p>Levels Completed:
+                <strong>${statistics.levelsCompleted}</strong>
+            </p>
+
+            <p>Total Attempts:
+                <strong>${statistics.totalAttempts}</strong>
+            </p>
+
+            <p>Win Rate:
+                <strong>${getWinRate()}%</strong>
+            </p>
+
+            <h3>🏅 ACHIEVEMENTS</h3>
+
+            <p>
+                Unlocked:
+                <strong>${unlockedCount} / ${totalAchievements}</strong>
+            </p>
+
+            <p>Congratulations! You completed both levels!</p>
 
         </div>
     `;
@@ -933,7 +1016,6 @@ function finishGame(won) {
     }
 
     if (won) {
-
         game.innerHTML = `
             <div class="screen-animation">
 
@@ -982,10 +1064,8 @@ function finishGame(won) {
         attachSoundToggle();
 
         if (currentLevel === 1) {
-
             document.getElementById("nextBtn")
                 .addEventListener("click", function () {
-
                     currentLevel = 2;
 
                     roundNumber = 1;
@@ -995,13 +1075,11 @@ function finishGame(won) {
                 });
 
         } else {
-
             document.getElementById("restartBtn")
                 .addEventListener("click", restartGame);
         }
 
     } else {
-
         combo = 0;
 
         game.innerHTML = `
@@ -1086,16 +1164,15 @@ function restartGame() {
 
     gameSessionActive = false;
 
-    showLevelIntro();
+    showWelcomeScreen();
 }
 
 
 // ======================================
-// PHASE 11 - KEYBOARD CONTROLS
+// KEYBOARD CONTROLS
 // ======================================
 
 document.addEventListener("keydown", function (event) {
-
     if (event.repeat) return;
 
     if (
@@ -1108,7 +1185,6 @@ document.addEventListener("keydown", function (event) {
     // SPACE / ENTER - PRESS NOW
 
     if (event.code === "Space" || event.code === "Enter") {
-
         if (gameRunning && !gamePaused) {
             event.preventDefault();
             checkAnswer();
@@ -1117,48 +1193,40 @@ document.addEventListener("keydown", function (event) {
 
     // P - PAUSE / RESUME
 
-    if (key === "p") {
-
-        if (gameRunning) {
-            togglePause();
-        }
+    if (key === "p" && gameRunning) {
+        togglePause();
     }
 
     // ESCAPE - PAUSE
 
-    if (event.key === "Escape") {
-
-        if (gameRunning && !gamePaused) {
-            togglePause();
-        }
+    if (event.key === "Escape" && gameRunning && !gamePaused) {
+        togglePause();
     }
 
-    // R - RESTART GAME
+    // R - RESTART
 
     if (key === "r") {
-
         if (gameRunning || gamePaused) {
             restartGame();
         } else {
-            const restartBtn = document.getElementById("restartBtn");
+            const restartBtn =
+                document.getElementById("restartBtn");
 
             if (restartBtn) restartBtn.click();
         }
     }
 
-    // T - RETRY LEVEL
+    // T - RETRY
 
     if (key === "t") {
-
         const retryBtn = document.getElementById("retryBtn");
 
         if (retryBtn) retryBtn.click();
     }
 
-    // M - SOUND ON / OFF
+    // M - SOUND
 
     if (key === "m") {
-
         const soundBtn = document.getElementById("soundBtn");
 
         if (soundBtn) soundBtn.click();
@@ -1167,10 +1235,19 @@ document.addEventListener("keydown", function (event) {
     // N - NEXT LEVEL
 
     if (key === "n") {
-
         const nextBtn = document.getElementById("nextBtn");
 
         if (nextBtn) nextBtn.click();
     }
-
 });
+
+
+// ======================================
+// INITIALIZE GAME
+// ======================================
+
+if (startBtn) {
+    startBtn.addEventListener("click", showWelcomeScreen);
+} else {
+    showWelcomeScreen();
+}
